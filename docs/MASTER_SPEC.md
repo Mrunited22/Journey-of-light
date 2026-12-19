@@ -6,10 +6,22 @@ dan tidak boleh dikunci agen mana pun sebelum tertulis di `TUGAS.md`.
 
 ## 1. Identitas
 
-- Judul sementara: Journey of Light / Petualangan di Zaman Para Nabi
+- Judul dikunci pemilik: Journey of Light
 - Genre: 2D side-scrolling action-adventure & platformer, rasa arcade 16-bit
 - Platform: Android; Godot 4.x / GDScript; data level & dialog JSON
-- Ikon: pengembara muda fiktif bersorban + unta pembawa perbekalan
+- Ikon: Hamza, pengembara muda fiktif bersorban + Layl, unta pembawa perbekalan
+- Arah pemilik (2026-12-19 WITA): karya impian, kualitas dulu; bukan
+  mengejar rilis publik atau penghasilan sebagai tujuan pertama.
+- Rasa inti pilihan pemilik: lebih tenang dan menyentuh, bukan penuh aksi.
+- Cerita inti dikunci pemilik: pengembara mengantar amanah dan bertemu
+  kakak laki-lakinya, Qinan, yang lama terpisah di akhir perjalanan. Amanah utama adalah
+  surat keluarga dan benih kehidupan; lentera adalah ikon perjalanan yang
+  hanya dinyalakan saat gelap; obat dipakai pada misi penyelamatan tertentu.
+  Kakaknya orang baik, berpengalaman, dan suka menolong; mereka terpisah
+  sejak kecil dan kakaknya dikira sudah hilang. Amanah diberikan oleh
+  Tetua Aka, tetua kafilah yang hanya menduga penerima amanah adalah kakaknya.
+- Unta sahabat perjalanan bersifat tenang dan bijak, dengan momen lucu
+  sesekali agar tetap hidup tanpa merusak rasa damai.
 
 ## 2. Adab (tidak bisa ditawar)
 
@@ -24,12 +36,27 @@ Jalan, lompat, memanjat, stealth melewati patroli penjaga, membebaskan
 tawanan/warga, mengumpulkan air (WATER) & perbekalan/skor, menunggang
 unta/kuda, dialog awal/akhir misi + chatter pada titik pemicu.
 
-- **[TERBUKA] Nada aksi:** non-kekerasan (pengalihan, tongkat, lempar batu
-  pengalih; rekomendasi koordinator) vs aksi pedang ringan vs tembak
-  arcade. Brief menyebut combat, mekaniknya stealth/penyelamatan.
-- **[TERBUKA] HUD:** CREDIT dipertahankan sebagai rasa arcade, atau
-  diganti nyawa/checkpoint agar ramah pemain mobile.
-- HUD dasar: WATER, SCORE, nama misi.
+- **Nada aksi pilihan pemilik:** pedang ringan saja, menyatu dengan rasa
+  tenang dan menyentuh; bukan tembak arcade. Musuh pingsan atau kabur,
+  tanpa darah.
+- **HUD pilihan pemilik:** sangat minimal. Hati dan air hanya tampil
+  seperlunya; tanpa CREDIT dan tanpa SCORE arcade yang memenuhi layar.
+- **Kontrol pilihan pemilik:** tombol besar dan sederhana, dengan tombol
+  aksi kontekstual.
+- **Kesulitan pilihan pemilik:** pemain dapat memilih tingkat kesulitan.
+- **Suara pilihan pemilik:** suara alam saja, musik oud/ney bersama suara
+  alam, atau musik saja.
+- **Visual pilihan pemilik:** empat gambar referensi dikunci sebagai
+  patokan warna dan suasana, lalu dibuat ulang menjadi aset yang dapat
+  dimainkan.
+- **Misi pilihan pemilik:** Mission 1 membebaskan sumur dan tawanan;
+  Mission 2 mengantar obat kepada penggembala di ngarai malam; Mission 3
+  memperbaiki jembatan bersama warga. Akhirnya Hamza dan Qinan menanam
+  benih pertama bersama saat fajar di Desa Safa.
+- **Detail cerita pilihan pemilik:** surat ditulis ibu Hamza; Hamza dan
+  Qinan terpisah karena badai pasir, yang menjadi kenangan yang dapat
+  dimainkan; edukasi disampaikan melalui catatan singkat setelah misi.
+- Rincian keputusan briefing ada di `docs/BRIEFING_CERITA.md`.
 
 ## 4. Struktur folder (usulan, dikunci saat papan tugas AKTIF)
 
