@@ -42,6 +42,10 @@ pointing/emulate_touch_from_mouse=true
 
 [rendering]
 
+; Snap vertex ke piksel render mengurangi shimmer tepi saat kamera
+; bergerak, tanpa mengunci transform karakter (gait tetap halus).
+2d/snap/snap_2d_vertices_to_pixel=true
+
 textures/vram_compression/import_etc2_astc=true
 
 renderer/rendering_method="gl_compatibility"
@@ -54,3 +58,13 @@ environment/defaults/default_clear_color=Color(0.98, 0.76, 0.52, 1)
 ; APK pertama: visual menyatu v4 + gait v5 sebagai bawaan.
 visual_version="v5"
 ambient_overlay=false
+
+[importer_defaults]
+
+; Tajam tapi soft: mipmap wajib agar downscale lapisan 3200px tidak
+; shimmer; lossless agar detail lukisan tidak rusak kompresi.
+texture={
+"compress/mode": 0,
+"mipmaps/generate": true,
+"process/fix_alpha_border": true
+}

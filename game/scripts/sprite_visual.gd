@@ -67,19 +67,19 @@ const SHEETS_V4 := {
 	"hamza": ["res://assets/sprites_v4/hamza_idle_v4.png", 96, 128, 56.0],
 	"layl": ["res://assets/sprites_v4/layl_v4.png", 176, 128, 60.0],
 	"guard": ["res://assets/sprites_v4/penjaga_v4.png", 96, 128, 56.0],
-	"captive": ["res://assets/sprites_v4/tawanan_v4.png", 128, 128, 54.0],
-	"tetua_aka": ["res://assets/sprites_v4/tetua_aka_v4.png", 96, 128, 54.0],
-	"thirsty_child": ["res://assets/sprites_v4/anak_kecil_v4.png", 96, 128, 44.0],
-	"villager": ["res://assets/sprites_v4/warga_v4.png", 96, 128, 54.0],
+	"captive": ["res://assets/sprites_v4/tawanan_v4.png", 128, 128, 56.0],
+	"tetua_aka": ["res://assets/sprites_v4/tetua_aka_v4.png", 96, 128, 56.0],
+	"thirsty_child": ["res://assets/sprites_v4/anak_kecil_v4.png", 96, 128, 52.0],
+	"villager": ["res://assets/sprites_v4/warga_v4.png", 96, 128, 56.0],
 }
 const SHEETS_V5 := {
-	"hamza": ["res://assets/sprites_v5/hamza_v5_sheet.png", 96, 128, 48.0],
-	"layl": ["res://assets/sprites_v5/layl_v5_sheet.png", 176, 128, 52.0],
-	"guard": ["res://assets/sprites_v5/penjaga_v5_sheet.png", 96, 128, 48.0],
-	"captive": ["res://assets/sprites_v5/tawanan_v5_sheet.png", 96, 128, 48.0],
-	"tetua_aka": ["res://assets/sprites_v5/tetua_aka_v5_sheet.png", 96, 128, 48.0],
-	"thirsty_child": ["res://assets/sprites_v5/anak_kecil_v5_sheet.png", 96, 128, 40.0],
-	"villager": ["res://assets/sprites_v5/warga_v5_sheet.png", 96, 128, 48.0],
+	"hamza": ["res://assets/sprites_v5/hamza_v5_sheet.png", 96, 128, 56.0],
+	"layl": ["res://assets/sprites_v5/layl_v5_sheet.png", 176, 128, 60.0],
+	"guard": ["res://assets/sprites_v5/penjaga_v5_sheet.png", 96, 128, 56.0],
+	"captive": ["res://assets/sprites_v5/tawanan_v5_sheet.png", 96, 128, 56.0],
+	"tetua_aka": ["res://assets/sprites_v5/tetua_aka_v5_sheet.png", 96, 128, 56.0],
+	"thirsty_child": ["res://assets/sprites_v5/anak_kecil_v5_sheet.png", 96, 128, 52.0],
+	"villager": ["res://assets/sprites_v5/warga_v5_sheet.png", 96, 128, 56.0],
 }
 # Gait v5 pose kunci tegas: sheet jalan terpisah + timing JSON.
 # Kontrak timing (gait_timing_v5.json):
@@ -99,8 +99,8 @@ const GAIT_TIMING_V5 := "res://assets/sprites_v4/walk_timing_v5.json"
 const GAIT_CYCLE_WORLD := {"hamza": 68.0, "layl": 84.0}
 const PROPS := {
 	"well": ["res://assets/props/prop_well.png", 64, 80, 1.0],
-	"water_jar": ["res://assets/props/prop_water_jar.png", 16, 24, 2.0],
-	"supplies": ["res://assets/props/prop_dates.png", 16, 16, 2.0],
+	"water_jar": ["res://assets/oasis_original/prop_kendi_air.png", 128, 128, 0.28],
+	"supplies": ["res://assets/oasis_original/prop_peti_kurma.png", 128, 128, 0.28],
 	"gate": ["res://assets/props/prop_gate.png", 72, 88, 1.0],
 	"checkpoint": ["res://assets/props/prop_lantern.png", 16, 24, 2.0],
 }

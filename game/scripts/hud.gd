@@ -216,26 +216,26 @@ func _build_overlays() -> void:
 func _build_status() -> void:
 	var panel := Panel.new()
 	_status_panel = panel
-	panel.position = Vector2(12, 10)
-	panel.size = Vector2(196, 38)
-	panel.add_theme_stylebox_override("panel", _panel_style(0.55))
+	panel.position = Vector2(8, 6)
+	panel.size = Vector2(132, 24)
+	panel.add_theme_stylebox_override("panel", _panel_style(0.28))
 	add_child(panel)
-	_status_label = _make_label("♥♥♥   Air ○○○", Vector2(14, 7), Vector2(180, 26), 17,
+	_status_label = _make_label("♥♥♥  Air ○○○", Vector2(8, 3), Vector2(120, 18), 13,
 		Color(1.0, 0.88, 0.72))
 	panel.add_child(_status_label)
-	var settings_button := _make_button("⚙ Atur", Vector2(556, 10), Vector2(72, 38), 15)
+	var settings_button := _make_button("⚙", Vector2(600, 6), Vector2(32, 26), 14)
 	settings_button.pressed.connect(toggle_settings)
 	add_child(settings_button)
 
 
 func _build_objective() -> void:
 	_objective_panel = Panel.new()
-	_objective_panel.position = Vector2(216, 10)
-	_objective_panel.size = Vector2(328, 40)
-	_objective_panel.add_theme_stylebox_override("panel", _panel_style(0.62))
+	_objective_panel.position = Vector2(170, 6)
+	_objective_panel.size = Vector2(300, 26)
+	_objective_panel.add_theme_stylebox_override("panel", _panel_style(0.30))
 	_objective_panel.visible = false
 	add_child(_objective_panel)
-	_objective_label = _make_label("", Vector2(10, 4), Vector2(308, 34), 15)
+	_objective_label = _make_label("", Vector2(6, 3), Vector2(288, 20), 13)
 	_objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective_panel.add_child(_objective_label)

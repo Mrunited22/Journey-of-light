@@ -13,6 +13,8 @@ var ambient_quality: String = "sedang" # rendah | sedang | tinggi
 var checkpoint_position: Vector2 = Vector2.ZERO
 var checkpoint_id: String = ""
 var completed: bool = false
+var lantern_oil: int = 0
+var dates: int = 0
 
 
 func has_flag(flag_name: String) -> bool:
@@ -97,6 +99,8 @@ func to_dict() -> Dictionary:
 		"checkpoint_id": checkpoint_id,
 		"checkpoint": {"x": checkpoint_position.x, "y": checkpoint_position.y},
 		"completed": completed,
+		"lantern_oil": lantern_oil,
+		"dates": dates,
 	}
 
 
@@ -121,3 +125,5 @@ func from_dict(data: Dictionary) -> void:
 			float(saved_checkpoint.get("y", 0.0))
 		)
 	completed = bool(data.get("completed", false))
+	lantern_oil = maxi(int(data.get("lantern_oil", 0)), 0)
+	dates = maxi(int(data.get("dates", 0)), 0)

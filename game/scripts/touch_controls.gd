@@ -21,20 +21,20 @@ var _jump_button: Button
 
 func _ready() -> void:
 	layer = 30
-	_make_hold_button("◀", Vector2(14, 278), Vector2(64, 64), "_left_held")
-	_make_hold_button("▶", Vector2(88, 278), Vector2(64, 64), "_right_held")
-	_make_hold_button("Tunduk", Vector2(162, 292), Vector2(58, 50), "_down_held", 13)
-	_up_button = _make_hold_button("▲\nPanjat", Vector2(51, 202), Vector2(64, 64),
-		"_up_held", 14)
+	_make_hold_button("◀", Vector2(12, 300), Vector2(48, 48), "_left_held", 18)
+	_make_hold_button("▶", Vector2(66, 300), Vector2(48, 48), "_right_held", 18)
+	_make_hold_button("▼", Vector2(120, 306), Vector2(42, 42), "_down_held", 15)
+	_up_button = _make_hold_button("▲", Vector2(39, 244), Vector2(48, 48),
+		"_up_held", 16)
 	_up_button.visible = false
 
-	_call_button = _make_tap_button("Layl\nTunggu", Vector2(452, 196), Vector2(64, 58), 14)
+	_call_button = _make_tap_button("Layl", Vector2(492, 254), Vector2(48, 36), 12)
 	_call_button.pressed.connect(func() -> void: emit_signal("call_pressed"))
-	_jump_button = _make_button("Lompat", Vector2(452, 278), Vector2(72, 64), 15)
+	_jump_button = _make_button("Lompat", Vector2(486, 300), Vector2(56, 48), 13)
 	_jump_button.button_down.connect(func() -> void: emit_signal("jump_pressed"))
 	_jump_button.button_up.connect(func() -> void: emit_signal("jump_released"))
 	add_child(_jump_button)
-	_action_button = _make_tap_button("Aksi", Vector2(536, 262), Vector2(90, 80), 17)
+	_action_button = _make_tap_button("Aksi", Vector2(552, 292), Vector2(72, 56), 15)
 	_action_button.pressed.connect(func() -> void: emit_signal("action_pressed"))
 
 
@@ -63,7 +63,7 @@ func set_action_label(text: String, highlighted: bool) -> void:
 
 
 func set_call_label(waiting: bool) -> void:
-	_call_button.text = "Layl\nIkut" if waiting else "Layl\nTunggu"
+	_call_button.text = "Ikut" if waiting else "Layl"
 
 
 func set_climb_available(available: bool) -> void:
@@ -99,9 +99,9 @@ func _make_button(text: String, pos: Vector2, size: Vector2,
 	button.add_theme_color_override("font_color", Color(0.99, 0.95, 0.88))
 	button.add_theme_color_override("font_pressed_color", Color(0.20, 0.14, 0.08))
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0.16, 0.11, 0.08, 0.42)
-	normal.border_color = Color(0.98, 0.84, 0.58, 0.62)
-	normal.set_border_width_all(2)
+	normal.bg_color = Color(0.16, 0.11, 0.08, 0.30)
+	normal.border_color = Color(0.98, 0.84, 0.58, 0.45)
+	normal.set_border_width_all(1)
 	normal.set_corner_radius_all(16)
 	var pressed := normal.duplicate() as StyleBoxFlat
 	pressed.bg_color = Color(0.98, 0.80, 0.46, 0.92)

@@ -110,9 +110,14 @@ func _build_background() -> void:
 	var parallax := ParallaxBackground.new()
 	parallax.name = "Parallax"
 	add_child(parallax)
-	# APK pertama: plat menyatu v4 sebagai latar utama. Satu lapisan
-	# utuh (bukan tempelan), bergerak 0,7x kamera agar tanah lukisan
-	# tetap terasa menyatu jalur; diulang tiap 640px dunia.
+	# Latar final: oasis ORISINAL berlapis gambar ulang Agen 4 (tanpa
+	# piksel referensi pemilik). Konvensi: assets/oasis_original/
+	# manifest.json {"layers":[{"file":"01_sky.png","factor":0.0}]}
+	# atau nama baku di bawah. Plat referensi hanya cadangan sementara
+	# selama lapisan orisinal belum masuk, bukan latar final.
+	if _build_original_background(parallax):
+		return
+	push_warning("Lapisan oasis orisinal belum ada; plat referensi sementara.")
 	var plate_path := "res://assets/environment_v1/oasis_plate_v4_unified.png"
 	var version_now := str(ProjectSettings.get_setting(
 		"journey/visual_version", "v5"))
@@ -185,6 +190,72 @@ func _build_background() -> void:
 			view.setup(str(spec[0]))
 			layer.add_child(view)
 		parallax.add_child(layer)
+
+
+func _build_original_background(parallax: ParallaxBackground) -> bool:
+	var base := "res://assets/oasis_original/"
+	var layers: Array = []
+	var manifest_path := base + "oasis_original_manifest.json"
+	if not FileAccess.file_exists(manifest_path):
+		manifest_path = base + "manifest.json"
+	if FileAccess.file_exists(manifest_path):
+		var parsed = JSON.parse_string(
+			FileAccess.get_file_as_string(manifest_path))
+		if parsed is Dictionary and parsed.get("layers") is Array:
+			for entry in parsed["layers"]:
+				if entry is Dictionary and entry.has("file"):
+					layers.append([base + str(entry["file"]),
+						float(entry.get("factor", 0.5)),
+						float(entry.get("y", 0.0))])
+	if layers.is_empty():
+		# Aset aktual Agen 4: lapisan peta 3200x720, diskala 0,5 ke
+		# dunia 1600x360 dan diulang; platform hampir secepat kamera
+		# agar jalur lukisan menyatu collision JSON.
+		for spec in [["layer_tajam_soft_sky.png", 0.0],
+				["layer_tajam_soft_far.png", 0.18],
+				["layer_tajam_soft_mid.png", 0.42],
+				["layer_tajam_soft_platform.png", 0.85],
+				["layer_tajam_soft_foreground.png", 1.0],
+				["layer_01_sky.png", 0.0], ["layer_02_far.png", 0.18],
+				["layer_03_mid.png", 0.42], ["layer_04_platform.png", 0.85],
+				["layer_05_foreground.png", 1.0],
+				["01_sky.png", 0.0], ["02_far.png", 0.18],
+				["03_mid.png", 0.42], ["04_near.png", 0.7],
+				["05_ground.png", 1.0]]:
+			if ResourceLoader.exists(base + spec[0]):
+				layers.append([base + spec[0], spec[1], 0.0])
+	var has_soft := false
+	for spec in layers:
+		if "tajam_soft" in str(spec[0]) and ResourceLoader.exists(str(spec[0])):
+			has_soft = true
+	if has_soft:
+		var soft_layers: Array = []
+		for spec in layers:
+			if "tajam_soft" in str(spec[0]):
+				soft_layers.append(spec)
+		layers = soft_layers
+	var built := 0
+	for spec in layers:
+		if not ResourceLoader.exists(str(spec[0])):
+			continue
+		var layer := ParallaxLayer.new()
+		layer.motion_scale = Vector2(float(spec[1]), 0.0)
+		var sprite := Sprite2D.new()
+		sprite.texture = load(str(spec[0])) as Texture2D
+		sprite.centered = false
+		sprite.position.y = float(spec[2])
+		var tex_w := float(sprite.texture.get_width())
+		var tex_h := float(sprite.texture.get_height())
+		var scale := 360.0 / tex_h if tex_h > 360.0 else 1.0
+		sprite.scale = Vector2(scale, scale)
+		layer.motion_mirroring = Vector2(tex_w * scale, 0)
+		sprite.texture_filter = \
+			CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC \
+			if tex_w > 640.0 else CanvasItem.TEXTURE_FILTER_NEAREST
+		layer.add_child(sprite)
+		parallax.add_child(layer)
+		built += 1
+	return built > 0
 
 
 func _build_platforms_and_climbables() -> void:
@@ -529,7 +600,11 @@ func _sync_controls_lock() -> void:
 	player.controls_enabled = _controls_free()
 
 
+var _npc_walkers: Array = []
+
+
 func _process(delta: float) -> void:
+	_update_npc_walkers(delta)
 	_goal_hint_cooldown = maxf(_goal_hint_cooldown - delta, 0.0)
 	if _hitstop_timer > 0.0:
 		_hitstop_timer -= delta / maxf(Engine.time_scale, 0.001)
@@ -864,14 +939,7 @@ func _interact(item) -> void:
 						"text": "Terima kasih. Sekarang buka gerbang sumurnya, ya."},
 				])
 			else:
-				state.set_flag("captive_freed")
-				effects.spawn_sparkle(item.position + Vector2(0, -34), 12)
-				_layl_celebrate()
-				item.set_visual_state("freed")
-				item.set_icon("")
-				_play_dialog("m1_captive")
-				_update_objective()
-				_save()
+				_free_captive(item)
 		"gate":
 			if state.has_flag("well_open"):
 				hud.show_toast("Gerbang sumur sudah terbuka.")
@@ -927,15 +995,88 @@ func _interact_npc(item) -> void:
 				_play_dialog("m1_child")
 				_update_objective()
 		_:
-			if state.has_flag("well_open"):
-				dialog.start_custom("custom_villager_open", [
-					{"speaker": "Warga", "text": "Airnya mengalir lagi. Terima kasih, Nak."},
-				])
-			else:
-				dialog.start_custom("custom_villager", [
-					{"speaker": "Warga",
-						"text": "Penjaga menguasai sumur. Kami tidak bebas mengambil air."},
-				])
+			_interact_villager(item)
+
+
+func _free_captive(item) -> void:
+	# Urutan orisinal: bebas -> terima kasih -> hadiah berguna ->
+	# petunjuk gerbang -> pergi bertemu warga di sumur.
+	state.set_flag("captive_freed")
+	effects.spawn_sparkle(item.position + Vector2(0, -34), 14)
+	effects.spawn_hearts(item.position + Vector2(0, -52), 3)
+	_layl_celebrate()
+	item.set_visual_state("freed")
+	item.set_icon("♥")
+	var gift_text := ""
+	if state.health < state.max_health:
+		state.health += 1
+		gift_text = "Ambillah kurma ini, tenagamu pulih. ♥"
+	elif state.water < state.max_water:
+		state.water += 1
+		gift_text = "Ambillah air ini untuk perjalananmu. ◆"
+	else:
+		state.lantern_oil += 1
+		gift_text = "Ambillah minyak lentera ini, untuk malam nanti. ✦"
+	dialog.start_custom("custom_captive_gift", [
+		{"speaker": "Tawanan", "text": "Terima kasih, Nak. Kau membebaskanku."},
+		{"speaker": "Tawanan", "text": gift_text},
+		{"speaker": "Tawanan",
+			"text": "Gerbang sumur di depan sana. Kuncinya sudah longgar, dorong saja."},
+	])
+	_npc_walkers.append({"item": item, "target_x": 2464.0,
+		"speed": 46.0, "phase": 0.0, "done_text": "Tawanan bertemu warga di sumur ♥"})
+	_refresh_hud()
+	_update_objective()
+	_save()
+
+
+func _interact_villager(item) -> void:
+	var gift_flag: String = "gift_" + item.entity_id
+	if not state.has_flag(gift_flag):
+		state.set_flag(gift_flag)
+		effects.spawn_hearts(item.position + Vector2(0, -52), 2)
+		var kind := absi(item.entity_id.hash()) % 4
+		var text := ""
+		match kind:
+			0:
+				state.dates += 1
+				text = "Kurma dari kebunku, untuk bekalmu. ●"
+			1:
+				state.water = mini(state.water + 1, state.max_water)
+				text = "Seteguk air untukmu dan untamu. ◆"
+			2:
+				state.lantern_oil += 1
+				text = "Sedikit minyak lentera, jaga cahayamu. ✦"
+			_:
+				text = "Lewat atap pasar lebih sepi dari penjaga. Hati-hati, ya."
+		dialog.start_custom("custom_villager_gift", [
+			{"speaker": "Warga", "text": text}])
+		_refresh_hud()
+		_save()
+	elif state.has_flag("well_open"):
+		dialog.start_custom("custom_villager_open", [
+			{"speaker": "Warga", "text": "Airnya mengalir lagi. Terima kasih, Nak."}])
+	else:
+		dialog.start_custom("custom_villager", [
+			{"speaker": "Warga",
+				"text": "Penjaga menguasai sumur. Kami tidak bebas mengambil air."}])
+
+
+func _update_npc_walkers(delta: float) -> void:
+	for walker in _npc_walkers.duplicate():
+		var item = walker["item"]
+		var dx: float = walker["target_x"] - item.position.x
+		if absf(dx) < 6.0:
+			item.set_motion_phase(0.0, false)
+			item.set_icon("♥")
+			hud.show_toast(str(walker["done_text"]))
+			_npc_walkers.erase(walker)
+			continue
+		var step := clampf(dx, -walker["speed"] * delta, walker["speed"] * delta)
+		item.position.x += step
+		walker["phase"] = float(walker["phase"]) + delta * 6.0
+		item.set_facing(1 if dx > 0.0 else -1)
+		item.set_motion_phase(float(walker["phase"]), true)
 
 
 func _play_dialog(dialog_id: String) -> bool:

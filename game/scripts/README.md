@@ -362,6 +362,74 @@ Bisa dibuang dari paket: parallax/, parallax_v2/, parallax_v3/,
 sprites/, sprites_v2/, sprites_v3/, tiles/, palette/, frame
 walk14/walk8key satuan, environment_v1 selain plat, preview audio.
 
+## Koreksi pemilik APK pertama (2026-12-19 WITA)
+
+Pemilik kecewa latar memakai gambar kirimannya, bukan gambar ulang.
+Plat referensi TIDAK dipertahankan sebagai latar final:
+
+- Latar final = oasis orisinal berlapis Agen 4 di
+  `assets/oasis_original/` dengan `manifest.json`
+  (`layers: [{file, factor, y}]`) atau nama baku
+  `01_sky/02_far/03_mid/04_near/05_ground.png` (faktor
+  0/0,18/0,42/0,7/1,0). Begitu lapisan masuk, builder memakainya
+  otomatis; plat referensi hanya cadangan sementara ber-warning.
+- HUD/tombol diaudit dan dikecilkan kembali sangat minimal:
+  panel status 196x38→132x24 alpha 0,28, objektif 328x40→300x26
+  alpha 0,30, tombol Atur 72x38→ikon 32x26, panah 64→48,
+  Tunduk 58x50→▼42, Layl 64x58→48x36, Lompat 72x64→56x48,
+  Aksi 90x80→72x56, latar tombol alpha 0,42→0,30.
+
+## Rapikan & sesuaikan: oasis_original (2026-12-19 WITA)
+
+Pemilik: tinggal rapikan dan sesuaikan. Integrasi aset aktual
+Agen 4 `assets/oasis_original/` (lapisan peta 3200x720 sky/far/
+mid/platform/foreground, manifest oasis-original-v1, tanpa piksel
+referensi, tanpa figur lukisan): diskala 0,5 ke dunia 1600x360,
+faktor 0/0,18/0,42/0,85/1,0, diulang sepanjang level 3200.
+Plat gambar pemilik tidak lagi tampil bila lapisan orisinal ada.
+Kerangka platform/collision tetap JSON Agen 2 (tanah y=320,
+atap/aqueduct one-way, tangga); katalog aset gratis hanya kerangka
+tile/prop, tidak tampil mentah. Panel dialog dikecilkan
+512x102→420x78 font 15, melengkapi HUD/tombol sangat minimal.
+Batas jujur: partisi pita kedalaman lapisan menimbulkan ghosting
+bangunan tembus pandang; penyelarasan collision landmark
+(sumur/pasar/gerbang) dengan layout Agen 2 masih perlu penyesuaian
+visual Agen 4/2.
+
+## Audit ketajaman render (2026-12-19 WITA)
+
+Pemilik: tajam tapi soft, enak dilihat mata. Temuan & perbaikan:
+
+- Akar shimmer: `.import` lapisan `mipmaps/generate=false`,
+  sehingga downscale 3200px tanpa mipmap beraliasing saat parallax
+  bergerak. Default import proyek kini mipmap + lossless +
+  fix_alpha_border; `.import` lama lapisan/karakter dibuat ulang.
+- Lapisan latar: filter linear mipmap anisotropic; karakter detail
+  linear+mipmap; pixel-art lama nearest. Tanpa nearest pada
+  downscale (halo/berkilau) dan tanpa blur berlebih.
+- Scaling: viewport 640x360 canvas_items aspect keep. Layar
+  1280x720 skala 2x, lapisan skala 0,5 -> neto 1:1 texel, crisp.
+  HP 2400x1080 skala 3x (bar samping), neto 1,5x upscale lembut;
+  mipmap+anisotropic menjaga tepi stabil, bukan tajam kasar.
+- Snap vertex 2D ke piksel render mengurangi shimmer tepi;
+  transform karakter tidak dikunci agar gait tetap halus.
+- Ukuran bukti: varians Laplacian screenshot 1259->1128, aliasing
+  berkurang sementara detail lukisan tetap terbaca (tajam soft).
+
+## NPC seru versi orisinal (2026-12-19 WITA)
+
+Pemilik ingin NPC seperti tawanan Metal Slug yang dibebaskan dan
+memberi hadiah, versi orisinal Journey of Light:
+
+- Urutan tawanan: dibebaskan (kilau+hati, Layl merayakan) ->
+  dialog terima kasih -> hadiah berguna sesuai kebutuhan pemain
+  (kurma pulih tenaga / air / minyak lentera) -> petunjuk gerbang
+  sumur -> berjalan sendiri ke warga di sumur dan bertemu mereka.
+- Warga lain: interaksi kecil sekali per NPC dengan hadiah/reaksi
+  khas (kurma bekal, air, minyak lentera, atau petunjuk jalan
+  atap pasar), hati kecil, tanpa mengganggu rasa tenang.
+- Inventaris baru tersimpan: `lantern_oil` dan `dates` di save.
+
 ## Bukti uji Agen 3 (2026-12-19 WITA)
 
 - Godot 4.3 headless: proyek termuat dan berjalan tanpa script error.

@@ -33,8 +33,8 @@ const SPEAKER_COLORS := {
 func _ready() -> void:
 	layer = 20
 	_panel = Panel.new()
-	_panel.position = Vector2(64, 246)
-	_panel.size = Vector2(512, 102)
+	_panel.position = Vector2(110, 272)
+	_panel.size = Vector2(420, 78)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.16, 0.11, 0.08, 0.88)
 	style.border_color = Color(0.95, 0.72, 0.38, 0.9)
@@ -48,22 +48,22 @@ func _ready() -> void:
 	add_child(_panel)
 
 	_speaker_label = Label.new()
-	_speaker_label.position = Vector2(18, 10)
-	_speaker_label.size = Vector2(476, 24)
-	_speaker_label.add_theme_font_size_override("font_size", 17)
+	_speaker_label.position = Vector2(14, 7)
+	_speaker_label.size = Vector2(392, 20)
+	_speaker_label.add_theme_font_size_override("font_size", 15)
 	_speaker_label.add_theme_color_override("font_color", Color(0.98, 0.80, 0.46))
 	_panel.add_child(_speaker_label)
 
 	_text_label = Label.new()
-	_text_label.position = Vector2(18, 36)
-	_text_label.size = Vector2(476, 46)
+	_text_label.position = Vector2(14, 28)
+	_text_label.size = Vector2(392, 34)
 	_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text_label.add_theme_font_size_override("font_size", 17)
+	_text_label.add_theme_font_size_override("font_size", 15)
 	_text_label.add_theme_color_override("font_color", Color(0.99, 0.95, 0.88))
 	_panel.add_child(_text_label)
 
 	_hint_label = Label.new()
-	_hint_label.position = Vector2(356, 78)
+	_hint_label.position = Vector2(282, 58)
 	_hint_label.size = Vector2(138, 20)
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hint_label.text = "Aksi / E  ▸"
@@ -98,10 +98,10 @@ func _start(dialog_id: String, lines: Array) -> bool:
 	_panel.visible = true
 	_advance_cooldown = 0.22
 	# Panel meluncur naik halus, tidak muncul mendadak.
-	_panel.position.y = 272.0
+	_panel.position.y = 292.0
 	_panel.modulate.a = 0.0
 	var tween := create_tween().set_parallel(true)
-	tween.tween_property(_panel, "position:y", 246.0, 0.28)\
+	tween.tween_property(_panel, "position:y", 272.0, 0.28)\
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_panel, "modulate:a", 1.0, 0.22)
 	_show_line()
