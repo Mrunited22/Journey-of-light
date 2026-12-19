@@ -7,7 +7,6 @@
 *.aab
 *.keystore
 *.jks
-export_presets.cfg
 
 # Rahasia — repo ini publik, jangan pernah commit
 .env

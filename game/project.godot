@@ -1,0 +1,56 @@
+; Engine configuration file.
+; Journey of Light - vertical slice Mission 1 (Godot 4.x)
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Journey of Light"
+config/description="Petualangan Hamza dan Layl mengantar amanah. Vertical slice Mission 1: oasis."
+run/main_scene="res://scenes/gameplay/main.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+boot_splash/bg_color=Color(0.98, 0.76, 0.52, 1)
+
+[display]
+
+window/size/viewport_width=640
+window/size/viewport_height=360
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+window/handheld/orientation="landscape"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[layer_names]
+
+2d_physics/layer_1="world"
+2d_physics/layer_2="player"
+2d_physics/layer_3="layl"
+2d_physics/layer_4="guard"
+
+[physics]
+
+2d/default_gravity=900.0
+
+[rendering]
+
+textures/vram_compression/import_etc2_astc=true
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+environment/defaults/default_clear_color=Color(0.98, 0.76, 0.52, 1)
+
+[journey]
+
+; APK pertama: visual menyatu v4 + gait v5 sebagai bawaan.
+visual_version="v5"
+ambient_overlay=false

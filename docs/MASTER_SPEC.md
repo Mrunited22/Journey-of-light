@@ -1,8 +1,7 @@
-# MASTER_SPEC — Journey of Light (DRAF)
+# MASTER_SPEC — Journey of Light
 
-Status: draf pra-produksi, disiapkan koordinator 2026-12-19 WITA.
-Belum aktif. Keputusan yang belum diambil pemilik ditandai **[TERBUKA]**
-dan tidak boleh dikunci agen mana pun sebelum tertulis di `TUGAS.md`.
+Status: AKTIF untuk vertical slice Mission 1, diperbarui 2026-12-19 WITA.
+Keputusan pemilik di dokumen ini dan `TUGAS.md` adalah patokan tim.
 
 ## 1. Identitas
 
@@ -22,6 +21,23 @@ dan tidak boleh dikunci agen mana pun sebelum tertulis di `TUGAS.md`.
   Tetua Aka, tetua kafilah yang hanya menduga penerima amanah adalah kakaknya.
 - Unta sahabat perjalanan bersifat tenang dan bijak, dengan momen lucu
   sesekali agar tetap hidup tanpa merusak rasa damai.
+
+## Standar maksimal semuanya
+
+Pemilik menegaskan hasil harus maksimal di semua aspek, bukan hanya
+visual. Vertical slice hanya lulus bila:
+
+- visual dan animasi mendekati referensi serta terasa hidup;
+- gerak, lompat, panjat, pedang, dan tombol sentuh terasa enak;
+- Layl terasa sebagai sahabat, bukan pengikut kaku;
+- level memberi pilihan menyusup/melawan yang adil dan memuaskan;
+- cerita/dialog singkat tetapi menyentuh;
+- audio alam/oud/ney menyatu dengan adegan;
+- performa halus di HP lemah;
+- APK benar-benar ter-build, terpasang, dan dimainkan pemilik.
+
+Bagian yang sekadar berfungsi tetapi terasa kasar harus dipoles sebelum
+misi diperpanjang.
 
 ## 2. Adab (tidak bisa ditawar)
 

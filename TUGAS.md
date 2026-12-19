@@ -6,6 +6,17 @@ Diaktifkan pemilik pada 2026-12-19 WITA untuk membuat vertical slice
 Mission 1. Pembaruan dilakukan bertahap selama perjalanan; kualitas dan
 rasa inti lebih penting daripada kecepatan menambah misi.
 
+## Standar pemilik: maksimal semuanya
+
+Pemilik menegaskan pada 2026-12-19 WITA: **“Intinya harus maksimal
+semuanya bro.”** Standar ini berlaku untuk visual, animasi, gameplay,
+kontrol, level, cerita/dialog, Layl, penjaga, audio, performa HP lemah,
+dan build APK. Hasil yang sekadar “berfungsi” belum lulus. Setiap agen
+wajib mengaudit hasil sendiri, mencari bagian paling lemah, memperbaikinya,
+dan membuktikan kualitasnya dengan preview, simulasi, atau pengujian.
+Placeholder hanya alat sementara dan tidak boleh diserahkan sebagai hasil
+akhir. Kualitas didahulukan daripada menambah misi atau fitur.
+
 ## Aturan bersama
 
 - Pemilik proyek adalah pengambil keputusan akhir. Ide dan perubahan arah
@@ -71,6 +82,24 @@ rasa inti lebih penting daripada kecepatan menambah misi.
 - Teliti dan buktikan jalur build APK Godot melalui GitHub Actions;
   pisahkan yang terbukti, belum terbukti, dan langkah manual pemilik.
   Jangan menaruh rahasia/keystore di repo publik.
+
+## Gelombang 1.5 — koreksi visual mendekati referensi
+
+Pemilik menilai aset Gelombang 1 belum seperti gambar referensi. Agen 4
+menaikkan visual oasis, Hamza, dan Layl ke target
+`docs/SPESIFIKASI_VISUAL.md` terbaru: detail 1280×720, karakter tampil
+sekitar 64×96 dan Layl 128×96, tekstur serta pencahayaan hangat, tanpa
+menyalin HUD referensi. Hasil pertama adalah bukti satu adegan oasis yang
+dapat dibandingkan langsung dengan referensi sebelum seluruh aset diganti.
+Agen 3 mengintegrasikan skala/aset baru setelah bukti visual diterima
+koordinator.
+
+## Gelombang 1.6 — visual v3 dan animasi terbukti
+
+Pemilik menilai Gelombang 1.5 belum cukup mirip. Agen 4 menaikkan lagi
+proporsi Hamza/Layl, kehidupan latar, dan membuktikan animasi jalan
+Hamza serta Layl dalam GIF/video pendek sesuai koreksi kedua di
+`docs/SPESIFIKASI_VISUAL.md`. Integrasi final menunggu penilaian pemilik.
 
 ## Gerbang gelombang berikutnya
 
