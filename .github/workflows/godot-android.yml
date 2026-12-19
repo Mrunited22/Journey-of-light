@@ -1,0 +1,204 @@
+# Journey of Light — build debug APK Godot 4.3 di GitHub Actions.
+# Aman untuk repo publik: tidak ada secret, tidak ada release keystore.
+# Debug keystore dibuat sesaat di runner dan dibuang bersama runner.
+# Hanya jalan manual (workflow_dispatch), bukan tiap push.
+#
+# Bundle aset biner (snapshot GitHub Muse hanya teks):
+# koordinator mengemas aset terpilih sebagai tar.gz berisi path relatif
+# akar repo (mis. game/assets/...), lalu base64 dan dipecah menjadi
+#   bundle/assets.tar.gz.b64.part-000, part-001, ...
+# Opsional bundle/SHA256.txt berisi sha256 file tar.gz sebelum base64.
+# Langkah decode di bawah menggabungkan, memverifikasi, dan mengekstraknya
+# bila folder bundle/ ada; bila tidak ada, langkah itu dilewati.
+
+name: Godot Android APK (bukti slice)
+
+"on":
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publish APK sebagai Release asset (publik, debug)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: godot-android-apk
+  cancel-in-progress: false
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: "4.3"
+      GODOT_RELEASE: "4.3-stable"
+      APK_PATH: build/JourneyOfLight-debug.apk
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Decode bundle aset biner (bila ada)
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          parts=(bundle/*.b64.part-*)
+          if [ "${#parts[@]}" -eq 0 ]; then
+            echo "Tidak ada bundle base64; memakai aset yang sudah di repo."
+            exit 0
+          fi
+          printf '%s\n' "${parts[@]}" | sort
+          cat $(printf '%s\n' "${parts[@]}" | sort) | tr -d '[:space:]' \
+            | base64 -d > "$RUNNER_TEMP/assets.tar.gz"
+          if [ -f bundle/SHA256.txt ]; then
+            expected="$(awk '{print $1}' bundle/SHA256.txt)"
+            actual="$(sha256sum "$RUNNER_TEMP/assets.tar.gz" | awk '{print $1}')"
+            echo "bundle sha256 expected=$expected actual=$actual"
+            test "$expected" = "$actual"
+          fi
+          # Tolak path absolut / keluar folder sebelum ekstrak.
+          if tar -tzf "$RUNNER_TEMP/assets.tar.gz" | grep -E '^/|\.\./' ; then
+            echo "Bundle berisi path tidak aman; berhenti."
+            exit 1
+          fi
+          tar -xzf "$RUNNER_TEMP/assets.tar.gz" -C "$GITHUB_WORKSPACE"
+          echo "Bundle terpasang:"
+          find game/assets -type f | wc -l
+
+      - name: Pastikan ETC2/ASTC aktif untuk ekspor Android
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -q 'import_etc2_astc=true' game/project.godot; then
+            echo "ETC2/ASTC sudah aktif."
+          elif grep -q 'import_etc2_astc' game/project.godot; then
+            sed -i 's|textures/vram_compression/import_etc2_astc=.*|textures/vram_compression/import_etc2_astc=true|' game/project.godot
+            echo "ETC2/ASTC diaktifkan di checkout CI."
+          else
+            sed -i '/^\[rendering\]/a textures/vram_compression/import_etc2_astc=true' game/project.godot
+            echo "ETC2/ASTC ditambahkan di checkout CI."
+          fi
+          grep -n 'import_etc2_astc' game/project.godot
+
+      - name: Pasang OpenJDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Pasang komponen Android SDK (Godot 4.3, tanpa Gradle)
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" \
+            "platform-tools" \
+            "build-tools;34.0.0" \
+            "platforms;android-34" \
+            "cmdline-tools;latest"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+
+      - name: Unduh Godot 4.3-stable dan export template resmi
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}"
+          curl -fL --retry 3 -o /tmp/godot.zip \
+            "$BASE/Godot_v${GODOT_RELEASE}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d /tmp/godot-bin
+          mv "/tmp/godot-bin/Godot_v${GODOT_RELEASE}_linux.x86_64" /tmp/godot
+          chmod +x /tmp/godot
+          /tmp/godot --version
+          curl -fL --retry 3 -o /tmp/templates.tpz \
+            "$BASE/Godot_v${GODOT_RELEASE}_export_templates.tpz"
+          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$TEMPLATE_DIR"
+          unzip -q /tmp/templates.tpz -d /tmp/templates
+          cp -r /tmp/templates/templates/* "$TEMPLATE_DIR/"
+          ls "$TEMPLATE_DIR" | head
+
+      - name: Buat debug keystore sesaat di runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/debug.keystore" \
+            -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass android -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Tulis editor settings Godot 4.3
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/debug_keystore = "$RUNNER_TEMP/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+          cat "$HOME/.config/godot/editor_settings-4.3.tres"
+
+      - name: Impor proyek (headless)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f game/export_presets.cfg
+          /tmp/godot --headless --path game --import --quit || true
+
+      - name: Ekspor APK debug
+        shell: bash
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          /tmp/godot --headless --path game \
+            --export-debug "Android" "$GITHUB_WORKSPACE/$APK_PATH"
+          test -s "$APK_PATH"
+
+      - name: Verifikasi APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -lh "$APK_PATH"
+          sha256sum "$APK_PATH" | tee build/SHA256.txt
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$APK_PATH"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump badging "$APK_PATH" | head -5
+
+      - name: Unggah artifact APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: journey-of-light-apk-debug
+          path: |
+            build/JourneyOfLight-debug.apk
+            build/SHA256.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish Release asset (debug APK publik)
+        if: ${{ inputs.publish_release }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="apk-debug-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" \
+            "$APK_PATH" build/SHA256.txt \
+            --title "Journey of Light — APK debug bukti slice #$GITHUB_RUN_NUMBER" \
+            --notes "Debug APK Godot 4.3 untuk uji di HP pemilik. Bukan rilis publik final. SHA-256 ada di SHA256.txt. Tanda tangan debug dibuat di runner dan dapat berubah antar build." \
+            --target "$GITHUB_SHA"
+          gh release view "$TAG" --json url --jq .url
