@@ -1,0 +1,22 @@
+# Godot 4
+.godot/
+*.import
+
+# Android build
+*.apk
+*.aab
+*.keystore
+*.jks
+export_presets.cfg
+
+# Rahasia — repo ini publik, jangan pernah commit
+.env
+*secret*
+*token*
+credentials*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
