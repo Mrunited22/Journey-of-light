@@ -1,8 +1,7 @@
 # VERTICAL SLICE MAKSIMAL — Journey of Light
 
-Status: rencana pemilik pada 2026-12-19 WITA.
-Proyek masih pra-produksi dan papan tugas tetap BELUM AKTIF.
-Dokumen ini adalah rencana, bukan izin untuk mulai membangun.
+Status: AKTIF untuk dibangun bertahap atas izin pemilik pada
+2026-12-19 WITA. Pembaruan dilakukan selama perjalanan.
 
 ## Tujuan
 

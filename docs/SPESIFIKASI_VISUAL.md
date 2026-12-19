@@ -1,8 +1,8 @@
-# Spesifikasi Visual (USULAN — menunggu dikunci)
+# Spesifikasi Visual — Vertical Slice
 
-Usulan koordinator agar Agen 4 punya angka konkret untuk dinilai, bukan
-keputusan final. Dikunci bersama pemilik sebelum produksi aset dimulai.
-Patokan rasa: 4 key art di `references/`.
+Dikunci sebagai baseline vertical slice pada 2026-12-19 WITA. Patokan
+rasa adalah empat referensi visual pemilik; aset produksi dibuat ulang
+sebagai lapisan dan sprite yang dapat dimainkan.
 
 ## Angka usulan
 
